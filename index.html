@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Univers Virtuel - Monnaie Virtuelle</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 1000px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .mv-icon {
+            display: inline-block;
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle, #ffd700 0%, #daa520 100%);
+            border-radius: 50%;
+            line-height: 60px;
+            font-weight: bold;
+            color: white;
+            font-size: 24px;
+            box-shadow: 0 4px 15px rgba(255,215,0,0.5);
+            margin: 10px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .auth-section, .game-section {
+            display: none;
+        }
+
+        .auth-section.active, .game-section.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin: 5px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .error {
+            color: #e74c3c;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .success {
+            color: #27ae60;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .user-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .user-card h2 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .balance {
+            font-size: 2em;
+            color: #ffd700;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .users-list {
+            margin-top: 30px;
+        }
+
+        .users-list h3 {
+            color: #333;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .user-item {
+            background: white;
+            border: 2px solid #e0e0e0;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-name {
+            font-weight: bold;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .user-mv {
+            color: #ffd700;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .action-buttons button {
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .last-activity {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .warning {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            color: #856404;
+        }
+
+        .game-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌌 Univers Virtuel</h1>
+            <div class="mv-icon">MV</div>
+            <p>Système de Monnaie Virtuelle - 8 Milliards MV en circulation</p>
+        </div>
+
+        <div class="content">
+            <!-- Section d'authentification -->
+            <div class="auth-section active" id="authSection">
+                <h2 style="text-align: center; margin-bottom: 30px;">Bienvenue dans l'Univers Virtuel</h2>
+                
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <button onclick="showLogin()">J'ai déjà un compte</button>
+                    <button onclick="showRegister()">Créer un compte</button>
+                </div>
+
+                <!-- Formulaire de connexion -->
+                <div id="loginForm" style="display: none;">
+                    <h3 style="margin-bottom: 20px;">Connexion</h3>
+                    <div class="form-group">
+                        <label>Nom d'utilisateur</label>
+                        <input type="text" id="loginUsername" placeholder="Votre nom d'utilisateur">
+                    </div>
+                    <div class="form-group">
+                        <label>Mot de passe</label>
+                        <input type="password" id="loginPassword" placeholder="Votre mot de passe">
+                    </div>
+                    <button onclick="login()">Se connecter</button>
+                    <button onclick="backToChoice()">Retour</button>
+                    <div id="loginError" class="error"></div>
+                </div>
+
+                <!-- Formulaire d'inscription -->
+                <div id="registerForm" style="display: none;">
+                    <h3 style="margin-bottom: 20px;">Créer un compte</h3>
+                    <div class="form-group">
+                        <label>Nom d'utilisateur</label>
+                        <input type="text" id="registerUsername" placeholder="Choisissez un nom unique">
+                    </div>
+                    <div class="form-group">
+                        <label>Mot de passe (minimum 8 caractères)</label>
+                        <input type="password" id="registerPassword" placeholder="Minimum 8 caractères">
+                    </div>
+                    <div class="form-group">
+                        <label>Avatar (emoji ou texte court)</label>
+                        <input type="text" id="registerAvatar" placeholder="😊" maxlength="5">
+                    </div>
+                    <button onclick="register()">Créer mon compte</button>
+                    <button onclick="backToChoice()">Retour</button>
+                    <div id="registerError" class="error"></div>
+                </div>
+            </div>
+
+            <!-- Section de jeu -->
+            <div class="game-section" id="gameSection">
+                <div class="user-card">
+                    <h2 id="currentUserName"></h2>
+                    <div id="currentUserAvatar" style="font-size: 3em;"></div>
+                    <div class="balance" id="currentUserBalance">0 MV</div>
+                    <div class="last-activity" id="lastActivity"></div>
+                </div>
+
+                <div class="warning">
+                    ⚠️ Attention : Si vous ne jouez pas pendant 24h, vous perdrez 1% de vos MV. Cette perte augmente chaque jour jusqu'à 100 jours (perte totale).
+                </div>
+
+                <div class="game-buttons">
+                    <button onclick="updateActivity()">🎮 Jouer (Réinitialiser le timer)</button>
+                    <button onclick="logout()">Déconnexion</button>
+                </div>
+
+                <div class="users-list">
+                    <h3>👥 Tous les utilisateurs de l'Univers Virtuel</h3>
+                    <div id="usersList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal pour jouer contre un utilisateur -->
+    <div class="modal" id="playModal">
+        <div class="modal-content">
+            <h3>🎲 Jouer contre <span id="opponentName"></span></h3>
+            <p style="margin: 20px 0;">
+                Vous : <strong id="yourMV"></strong> MV<br>
+                Adversaire : <strong id="opponentMV"></strong> MV<br>
+                Total : <strong id="totalMV"></strong> MV
+            </p>
+            <p style="margin: 20px 0; color: #e74c3c;">
+                ⚠️ Le perdant perd TOUS ses MV qui vont au gagnant !
+            </p>
+            <p style="margin: 20px 0;">
+                Vos chances de gagner : <strong id="winChance"></strong>
+            </p>
+            <button onclick="confirmPlay()">Confirmer et jouer</button>
+            <button onclick="closeModal()">Annuler</button>
+        </div>
+    </div>
+
+    <!-- Modal pour envoyer des MV -->
+    <div class="modal" id="sendModal">
+        <div class="modal-content">
+            <h3>💰 Envoyer des MV à <span id="sendToName"></span></h3>
+            <div class="form-group">
+                <label>Montant à envoyer</label>
+                <input type="number" id="sendAmount" min="1" placeholder="Nombre de MV">
+            </div>
+            <p>Votre solde actuel : <strong id="senderBalance"></strong> MV</p>
+            <button onclick="confirmSend()">Envoyer</button>
+            <button onclick="closeModal()">Annuler</button>
+            <div id="sendError" class="error"></div>
+        </div>
+    </div>
+
+    <script>
+        // Stockage des données
+        let users = {};
+        let currentUser = null;
+        let selectedOpponent = null;
+        const TOTAL_MV = 8000000000;
+
+        // Charger les données
+        function loadData() {
+            const stored = localStorage.getItem('universVirtuel');
+            if (stored) {
+                users = JSON.parse(stored);
+            }
+        }
+
+        // Sauvegarder les données
+        function saveData() {
+            localStorage.setItem('universVirtuel', JSON.stringify(users));
+        }
+
+        // Initialisation
+        loadData();
+        checkInactivity();
+
+        function showLogin() {
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('registerForm').style.display = 'none';
+        }
+
+        function showRegister() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+        }
+
+        function backToChoice() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'none';
+        }
+
+        function login() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const errorDiv = document.getElementById('loginError');
+
+            if (!username || !password) {
+                errorDiv.textContent = 'Veuillez remplir tous les champs';
+                return;
+            }
+
+            if (!users[username]) {
+                errorDiv.textContent = 'Utilisateur introuvable';
+                return;
+            }
+
+            if (users[username].password !== password) {
+                errorDiv.textContent = 'Mot de passe incorrect';
+                return;
+            }
+
+            currentUser = username;
+            users[username].lastActivity = Date.now();
+            saveData();
+            showGameSection();
+        }
+
+        function register() {
+            const username = document.getElementById('registerUsername').value.trim();
+            const password = document.getElementById('registerPassword').value;
+            const avatar = document.getElementById('registerAvatar').value.trim() || '👤';
+            const errorDiv = document.getElementById('registerError');
+
+            if (!username || !password) {
+                errorDiv.textContent = 'Veuillez remplir tous les champs';
+                return;
+            }
+
+            if (password.length < 8) {
+                errorDiv.textContent = 'Le mot de passe doit contenir au moins 8 caractères';
+                return;
+            }
+
+            if (users[username]) {
+                errorDiv.textContent = 'Ce nom d\'utilisateur existe déjà';
+                return;
+            }
+
+            // Premier utilisateur reçoit tous les MV
+            const isFirstUser = Object.keys(users).length === 0;
+            
+            users[username] = {
+                password: password,
+                avatar: avatar,
+                mv: isFirstUser ? TOTAL_MV : 0,
+                lastActivity: Date.now(),
+                createdAt: Date.now()
+            };
+
+            currentUser = username;
+            saveData();
+            showGameSection();
+        }
+
+        function showGameSection() {
+            document.getElementById('authSection').classList.remove('active');
+            document.getElementById('gameSection').classList.add('active');
+            updateGameDisplay();
+        }
+
+        function updateGameDisplay() {
+            const user = users[currentUser];
+            document.getElementById('currentUserName').textContent = currentUser;
+            document.getElementById('currentUserAvatar').textContent = user.avatar;
+            document.getElementById('currentUserBalance').textContent = Math.floor(user.mv).toLocaleString() + ' MV';
+            
+            const hoursSinceActivity = (Date.now() - user.lastActivity) / (1000 * 60 * 60);
+            document.getElementById('lastActivity').textContent = 
+                `Dernière activité : il y a ${Math.floor(hoursSinceActivity)}h`;
+            
+            displayAllUsers();
+        }
+
+        function displayAllUsers() {
+            const listDiv = document.getElementById('usersList');
+            listDiv.innerHTML = '';
+
+            for (let username in users) {
+                if (username === currentUser) continue;
+
+                const user = users[username];
+                const userDiv = document.createElement('div');
+                userDiv.className = 'user-item';
+                userDiv.innerHTML = `
+                    <div class="user-info">
+                        <div class="user-name">${user.avatar} ${username}</div>
+                        <div class="user-mv">${Math.floor(user.mv).toLocaleString()} MV</div>
+                    </div>
+                    <div class="action-buttons">
+                        <button onclick="openPlayModal('${username}')">🎲 Jouer</button>
+                        <button onclick="openSendModal('${username}')">💰 Envoyer MV</button>
+                    </div>
+                `;
+                listDiv.appendChild(userDiv);
+            }
+        }
+
+        function updateActivity() {
+            users[currentUser].lastActivity = Date.now();
+            saveData();
+            updateGameDisplay();
+            alert('✅ Activité enregistrée ! Votre timer est réinitialisé.');
+        }
+
+        function openPlayModal(opponent) {
+            selectedOpponent = opponent;
+            const yourMV = users[currentUser].mv;
+            const oppMV = users[opponent].mv;
+            const total = yourMV + oppMV;
+
+            if (yourMV === 0) {
+                alert('Vous n\'avez pas de MV pour jouer !');
+                return;
+            }
+
+            if (oppMV === 0) {
+                alert('Cet utilisateur n\'a pas de MV !');
+                return;
+            }
+
+            document.getElementById('opponentName').textContent = opponent;
+            document.getElementById('yourMV').textContent = Math.floor(yourMV).toLocaleString();
+            document.getElementById('opponentMV').textContent = Math.floor(oppMV).toLocaleString();
+            document.getElementById('totalMV').textContent = Math.floor(total).toLocaleString();
+            document.getElementById('winChance').textContent = 
+                `${Math.floor(yourMV)}/${Math.floor(total)} (${((yourMV/total)*100).toFixed(2)}%)`;
+            
+            document.getElementById('playModal').classList.add('active');
+        }
+
+        function confirmPlay() {
+            const yourMV = users[currentUser].mv;
+            const oppMV = users[selectedOpponent].mv;
+            const total = yourMV + oppMV;
+            
+            const random = Math.random() * total;
+            const youWin = random < yourMV;
+
+            if (youWin) {
+                users[currentUser].mv += oppMV;
+                users[selectedOpponent].mv = 0;
+                alert(`🎉 Vous avez gagné ! Vous remportez ${Math.floor(oppMV).toLocaleString()} MV !`);
+            } else {
+                users[selectedOpponent].mv += yourMV;
+                users[currentUser].mv = 0;
+                alert(`😢 Vous avez perdu tous vos MV...`);
+            }
+
+            users[currentUser].lastActivity = Date.now();
+            saveData();
+            closeModal();
+            updateGameDisplay();
+        }
+
+        function openSendModal(recipient) {
+            if (users[currentUser].mv === 0) {
+                alert('Vous n\'avez pas de MV à envoyer !');
+                return;
+            }
+
+            selectedOpponent = recipient;
+            document.getElementById('sendToName').textContent = recipient;
+            document.getElementById('senderBalance').textContent = Math.floor(users[currentUser].mv).toLocaleString();
+            document.getElementById('sendModal').classList.add('active');
+        }
+
+        function confirmSend() {
+            const amount = parseInt(document.getElementById('sendAmount').value);
+            const errorDiv = document.getElementById('sendError');
+
+            if (!amount || amount <= 0) {
+                errorDiv.textContent = 'Montant invalide';
+                return;
+            }
+
+            if (amount > users[currentUser].mv) {
+                errorDiv.textContent = 'Vous n\'avez pas assez de MV';
+                return;
+            }
+
+            users[currentUser].mv -= amount;
+            users[selectedOpponent].mv += amount;
+            users[currentUser].lastActivity = Date.now();
+            
+            saveData();
+            alert(`✅ ${amount} MV envoyés à ${selectedOpponent} !`);
+            closeModal();
+            updateGameDisplay();
+        }
+
+        function closeModal() {
+            document.getElementById('playModal').classList.remove('active');
+            document.getElementById('sendModal').classList.remove('active');
+            document.getElementById('sendAmount').value = '';
+            document.getElementById('sendError').textContent = '';
+        }
+
+        function checkInactivity() {
+            const now = Date.now();
+            let totalLost = 0;
+            let activeUsers = [];
+
+            for (let username in users) {
+                const user = users[username];
+                const daysSinceActivity = (now - user.lastActivity) / (1000 * 60 * 60 * 24);
+                
+                if (daysSinceActivity >= 1 && user.mv > 0) {
+                    const daysLost = Math.min(Math.floor(daysSinceActivity), 100);
+                    const percentLost = daysLost;
+                    const mvLost = user.mv * (percentLost / 100);
+                    
+                    user.mv -= mvLost;
+                    totalLost += mvLost;
+                } else if (user.mv > 0) {
+                    activeUsers.push(username);
+                }
+            }
+
+            // Distribuer les MV perdus
+            if (totalLost > 0 && activeUsers.length > 0) {
+                const sharePerUser = totalLost / activeUsers.length;
+                activeUsers.forEach(username => {
+                    users[username].mv += sharePerUser;
+                });
+            }
+
+            saveData();
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('gameSection').classList.remove('active');
+            document.getElementById('authSection').classList.add('active');
+            backToChoice();
+        }
+
+        // Vérifier l'inactivité toutes les heures
+        setInterval(checkInactivity, 3600000);
+    </script>
+</body>
+</html>
